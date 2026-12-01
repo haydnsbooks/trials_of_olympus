@@ -7,8 +7,8 @@
  * Representations (one per operation):
  *   +  Ten frames. The first number fills the frames; the added counters (gold) sit underneath and
  *      move one at a time into the next empty cells, so the student sees the frame "make ten".
- *   −  Ten frames. The counters taken away move one at a time (from the last one filled) down into a
- *      take-away tray, faded and crossed out.
+ *   −  Ten frames. A third "take-away" frame on the right shows the amount subtracted as ghost outlines; the
+ *      counters move one at a time (last one filled first) into those ghost cells (v17).
  *   ×  Arrays (grids): one row per group, each row = the table number (e.g. the 4× table builds rows of 4),
  *      rows appear one at a time with a skip-count label (4, 8, 12 ...).
  *      Facts with a 10 or 11 use MAB instead: tens longs (+ a unit cube for 11) appear one group at a time.
@@ -143,16 +143,25 @@
     for (var k = 0; k < add; k++) { var t = tray(k); moving.push(mk(a, 'an-dot an-c2', t.x, t.y, 26, 26)); }
     a.steps(add, function (k) { var p = pos(first + k); place(moving[k], p.x, p.y); });
   }
-  /* − : counters taken away one at a time (last one filled first), down into the tray as faded rings */
+  /* − : 2 ten frames hold the first number; a third "take-away" frame on the right already shows the amount
+     subtracted as ghost outlines. Counters move one at a time (last one filled first) into those ghost cells,
+     so e.g. taking 5 visibly fills 5 cells of the take-away frame. */
   function tenSub(a, first, take) {
-    var pos = frames(a, 2, 38, 30, 20, 12);   // first number is at most 20
-    var tray = trayPos(34, 28, 112);
+    var cell = 31, dot = 25, fw = 5 * cell, gap = 12, sign = 38;
+    var total = 3 * fw + gap + sign, x0 = Math.round((VW - total) / 2), y0 = Math.round((VH - 2 * cell) / 2), off = (cell - dot) / 2;
+    var fx = [x0, x0 + fw + gap, x0 + 2 * fw + gap + sign];
+    fx.forEach(function (x, f) {
+      for (var c = 0; c < 10; c++) mk(a, 'an-cell' + (f === 2 ? ' an-cell-take' : ''), x + (c % 5) * cell, y0 + Math.floor(c / 5) * cell, cell, cell);
+      mk(a, 'an-frame' + (f === 2 ? ' an-frame-take' : ''), x - 2, y0 - 2, fw + 4, 2 * cell + 4);
+    });
+    label(a, '−', fx[1] + fw + sign / 2, y0 + cell - 24, 48, false, 'center');
+    function pos(f, j) { return { x: fx[f] + (j % 5) * cell + off, y: y0 + Math.floor(j / 5) * cell + off }; }
+    for (var k = 0; k < take; k++) { var g = pos(2, k); mk(a, 'an-dot an-ghost', g.x, g.y, dot, dot); }
     var dots = [];
-    for (var i = 0; i < first; i++) { var p = pos(i); dots.push(mk(a, 'an-dot an-c1', p.x, p.y, 30, 30)); }
+    for (var i = 0; i < first; i++) { var p = pos(Math.floor(i / 10), i % 10); dots.push(mk(a, 'an-dot an-c1', p.x, p.y, dot, dot)); }
     a.steps(take, function (k) {
-      var d = dots[first - 1 - k], t = tray(k);
-      d.classList.add('an-out');
-      d.style.width = d.style.height = '28px';
+      var d = dots[first - 1 - k], t = pos(2, k);
+      d.classList.add('an-taken');
       place(d, t.x, t.y);
     });
   }

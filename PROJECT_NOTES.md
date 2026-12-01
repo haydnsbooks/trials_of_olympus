@@ -145,10 +145,14 @@
 
 - **Update (26 Nov, Haydn):** every y axis is capped at 10 s (`GRAPH.SLOW`); slower times are drawn at 10 s and the tooltip shows the true time. Replaces the shared per-operation scale. Front end only (no Code.gs change). Never-tried columns are therefore always drawn at 10 s.
 
+## v17 changes (1 Dec 2026, Haydn's requests) — front end only, SERVER_VERSION stays 15
+- **Subtraction take-away frame** (`tenSub` in `js/anim.js`, `.an-frame-take` / `.an-cell-take` / `.an-ghost` / `.an-taken` in `css/anim.css`): third ten frame to the right of a "−", ghost outlines for the amount subtracted, counters move into them one at a time. 4-second rule unchanged (last move starts at 4.0 s). Checked in Chrome (14 − 5, 20 − 10, 7 − 7; bounds + timing on all facts).
+- Hand-over rule confirmed by Haydn: push straight to `main`, no zips (see top of this file).
+
 ## v16 changes (1 Dec 2026, Haydn's requests) — front end only, SERVER_VERSION stays 15 (no Code.gs change)
 - **Working-out animations** (new `js/anim.js` + `css/anim.css`, linked from `index.html`; hooked into `next()` in `js/game.js`). Shown under the timer bar, above the number sentence, on Addition + Subtraction Levels 1–10 and Multiplication + Division Levels 1–12 (`LIMITS` in `js/anim.js`), in practice and class games. Off switch: `ANIMATIONS: false` in `js/config.js`.
   - **+** ten frames: first number fills (always 3 frames, so the frame count gives nothing away); the added counters (gold) sit in a tray and move into the next empty cells one at a time.
-  - **−** ten frames (2): counters taken away one at a time, last-filled first, down into a tray as dashed red rings.
+  - **−** ten frames: 2 frames hold the first number, then a red-edged "take-away" frame on the right with the amount subtracted already marked as dashed ghost outlines; counters move one at a time (last-filled first) into those ghost cells (v17, Haydn's request; replaced the v16 tray).
   - **×** arrays: rows of the table number (`pair[0]`, whichever order the factors are shown), one row at a time, skip-count label per row; a single row builds square by square. Facts with a 10 or 11 use **MAB** instead (tens longs, + a unit cube for 11), one group at a time with skip-count labels.
   - **÷** grouping (quotition): all dots in a pool, groups of the DIVISOR size move into numbered boxes one at a time, so a group never holds the answer (Haydn's 40 ÷ 5 point). The pool's row width is never the divisor or the answer; boxes sit in fixed slots from the left (6 per row, always room for 2 rows), so neither shows the number of groups early.
   - **4-second rule:** the step that shows the answer (last counter / last row or group / last box) never starts before `ANIM_REVEAL_MS` (4000 ms) after the question appears; earlier steps are spread from 0.3 s. A one-step fact (e.g. 13 + 1) waits the full 4 s. Checked in Chrome on 2,640 random questions (last step never before 4000 ms) and every fact for bounds.

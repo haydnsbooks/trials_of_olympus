@@ -56,6 +56,11 @@
 .an-c2 { background: radial-gradient(circle at 35% 30%, #fff4cf, #e2a92a 70%); }
 .an-sm { box-shadow: none; }
 .an-out { background: none; box-shadow: none; border: 2px dashed rgba(255, 130, 130, .85); opacity: .8; }
+/* Subtraction take-away frame (v17): red-tinted frame, ghost outlines for the amount subtracted */
+.an-frame-take { border-color: #e2737b; }
+.an-cell-take { border-color: rgba(226, 115, 123, .45); background: rgba(60, 10, 18, .35); }
+.an-ghost { background: none; box-shadow: none; border: 2px dashed rgba(255, 160, 160, .8); }
+.an-taken { z-index: 1; filter: saturate(.75) brightness(.95); }
 .an-in { background: radial-gradient(circle at 35% 30%, #fffbe8, #f2c24e 75%); }
 
 /* Arrays (rows alternate gold / blue to help skip counting) */
