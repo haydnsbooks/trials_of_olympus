@@ -37,5 +37,5 @@ window.APP_CONFIG = {
 
   // ---- Working-out animations (v16, js/anim.js): + and − Levels 1–10, × and ÷ Levels 1–12 ----
   ANIMATIONS: true,         // false = no animations anywhere
-  ANIM_REVEAL_MS: 4000      // the step that shows the answer never starts before this many ms after the question appears
+  ANIM_REVEAL_MS: 5000      // the step that shows the answer starts this many ms after the question appears (v18: 5 s, was 4 s)
 };

@@ -85,3 +85,25 @@
 .an-lbl { font-family: var(--display); font-weight: 700; color: var(--gold-light); white-space: nowrap; line-height: 1; text-shadow: 0 1px 0 rgba(0, 0, 0, .5); }
 
 @media (prefers-reduced-motion: reduce) { .an { transition: none; } }
+
+/* ---------- Show / hide the pictures (v18) ---------- */
+.anim-toggle {
+  position: absolute; right: 2px; top: 2px; z-index: 3; display: inline-flex; align-items: center; gap: 4px;
+  padding: 3px 9px; border-radius: 999px; font: 700 .78rem/1.2 var(--body); color: var(--gold-light);
+  background: rgba(8, 14, 44, .78); border: 1px solid rgba(244, 210, 122, .55); cursor: pointer;
+  touch-action: manipulation; -webkit-tap-highlight-color: transparent;
+}
+.anim-toggle[hidden] { display: none; }
+.anim-toggle.locked { color: #cfd6ea; border-color: rgba(200, 210, 235, .4); opacity: .85; }
+.play.no-anim .anim-toggle { top: 50%; transform: translateY(-50%); }
+.anim-lock-note {
+  position: absolute; left: 50%; top: 34px; transform: translateX(-50%); z-index: 4; white-space: nowrap;
+  padding: 5px 12px; border-radius: 10px; font: 700 .85rem/1.2 var(--body); color: #fff;
+  background: rgba(20, 26, 60, .95); border: 1px solid rgba(244, 210, 122, .6);
+}
+@media (max-width: 460px) {
+  .anim-toggle { font-size: .7rem; padding: 2px 7px; }
+  .anim-lock-note { white-space: normal; width: 90%; text-align: center; }
+  /* pictures hidden: the wrong-answer pill moves left so it never sits under the button */
+  .play.no-anim .reveal { left: 0; transform: none; font-size: 1rem; padding: 3px 10px; }
+}

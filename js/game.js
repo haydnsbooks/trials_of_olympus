@@ -9,6 +9,8 @@
  *   quitConfirm : if set, this question is asked before quitting (class games)
  *
  * v16: Levels with a working-out animation (js/anim.js) show it above the number sentence, under the timer bar.
+ * v18: a 👁 button hides/shows the animation. opts.animLocked = true → it can't be hidden (level played but fluency
+ *      not shown yet). opts.animKey = localStorage key that remembers the student's choice (per student).
  *
  * Game.countdown(el, at, clock, aboveHtml, quitConfirm) -> Promise<true (started) | false (quit)>
  *
@@ -42,6 +44,14 @@
     clearTimeout(zap.t); zap.t = setTimeout(function () { document.body.classList.remove('zap'); }, 450);
   }
 
+  /* ---------- Show/hide the working-out animation (v18), remembered per student ---------- */
+  function animHidden(key) { try { return !!key && window.localStorage.getItem(key) === '1'; } catch (e) { return false; } }
+  function saveAnimHidden(key, v) { try { if (key) window.localStorage.setItem(key, v ? '1' : '0'); } catch (e) { /* storage blocked */ } }
+  function animBtnHtml(locked, hidden) {
+    if (locked) return '<span class="anim-lock-icon" aria-hidden="true">🔒</span><span>Pictures on</span>';
+    return '<span aria-hidden="true">👁</span><span>' + (hidden ? 'Show pictures' : 'Hide pictures') + '</span>';
+  }
+
   function play(el, opts) {
     return new Promise(function (resolve) {
       var rules = opts.rules || {};
@@ -68,7 +78,8 @@
             '</div>' +
             '<div class="timebar"><div data-bar></div></div>' +
             // v16: working-out animation (js/anim.js) above the number sentence; the wrong-answer note sits over it
-            '<div class="anim-wrap"><div class="anim" data-anim aria-hidden="true"></div><div class="reveal" data-reveal></div></div>' +
+            '<div class="anim-wrap"><div class="anim" data-anim aria-hidden="true"></div><div class="reveal" data-reveal></div>' +
+              '<button class="anim-toggle" data-anim-toggle hidden></button></div>' +
             '<div class="question" data-q></div>' +
             '<div class="answer" data-ans><span data-ans-text></span><span class="caret"></span></div>' +
             '<div class="pad-wrap">' +
@@ -86,7 +97,28 @@
       var padEl = $('.pad'), flipBtn = $('[data-flip]');
       var playEl = $('.play');
       var anim = window.Anim ? Anim.create($('[data-anim]')) : null;
-      playEl.classList.toggle('no-anim', !(window.Anim && Anim.applies(opts.op, opts.level)));
+      var hasAnim = !!(anim && Anim.applies(opts.op, opts.level));
+      var animLocked = !!opts.animLocked;
+      var animOff = hasAnim && !animLocked && animHidden(opts.animKey);
+      var animBtn = $('[data-anim-toggle]');
+      function drawAnimBtn() {
+        animBtn.hidden = !hasAnim;
+        animBtn.innerHTML = animBtnHtml(animLocked, animOff);
+        animBtn.classList.toggle('locked', animLocked);
+        animBtn.setAttribute('aria-pressed', String(!animOff));
+        animBtn.title = animLocked ? 'The pictures stay on until you are fluent at this level.' : '';
+      }
+      function lockNote() {
+        var n = el.querySelector('.anim-lock-note');
+        if (n) n.remove();
+        n = document.createElement('div');
+        n.className = 'anim-lock-note';
+        n.textContent = '🔒 The pictures stay on until you\'re fluent at this level.';
+        $('.anim-wrap').appendChild(n);
+        clearTimeout(lockNote.t); lockNote.t = setTimeout(function () { n.remove(); }, 2600);
+      }
+      playEl.classList.toggle('no-anim', !hasAnim || animOff);
+      drawAnimBtn();
 
       function next() {
         st.q = deck.next();
@@ -95,7 +127,7 @@
         ansText.textContent = '';
         ansBox.className = 'answer';
         reveal.textContent = '';
-        if (anim) anim.play(opts.op, opts.level, st.q);
+        if (anim && hasAnim && !animOff) anim.play(opts.op, opts.level, st.q);
       }
       function press(k) {
         if (st.done || st.locked) return;
@@ -147,6 +179,17 @@
         savePadFlipped(flipped);
         padEl.innerHTML = padKeys(flipped);
         flipBtn.setAttribute('aria-pressed', String(flipped));
+      });
+      // v18: hide/show the pictures. Showing again restarts this question's animation from the beginning.
+      animBtn.addEventListener('pointerdown', function (e) {
+        e.preventDefault();
+        if (st.done || !hasAnim) return;
+        if (animLocked) return lockNote();
+        animOff = !animOff;
+        saveAnimHidden(opts.animKey, animOff);
+        playEl.classList.toggle('no-anim', animOff);
+        drawAnimBtn();
+        if (animOff) anim.clear(); else if (st.q) anim.play(opts.op, opts.level, st.q);
       });
       el.querySelector('[data-quit]').addEventListener('click', function () {
         if (st.done || !askQuit(opts.quitConfirm)) return;

@@ -145,6 +145,15 @@
 
 - **Update (26 Nov, Haydn):** every y axis is capped at 10 s (`GRAPH.SLOW`); slower times are drawn at 10 s and the tooltip shows the true time. Replaces the shared per-operation scale. Front end only (no Code.gs change). Never-tried columns are therefore always drawn at 10 s.
 
+## v18 changes (1 Dec 2026, Haydn's requests) — front end only, SERVER_VERSION stays 15
+- **Answer step at 5 s** (`ANIM_REVEAL_MS: 5000` in `js/config.js`, was 4000). The step that shows the answer starts at 5.0 s; earlier steps are spread from 0.3 s. Checked on 660 questions across every animated level: last step starts at exactly 5000 ms.
+- **Show/hide pictures button** (`[data-anim-toggle]` in `js/game.js`, styles at the bottom of `css/anim.css`): small pill at the top right of the animation box, "👁 Hide pictures" / "👁 Show pictures". Hidden = the animation box collapses to the short strip. Showing again restarts the current question's animation. Only on levels that have an animation. Choice remembered on that iPad **per student** (localStorage `fg_anim_hidden_<studentId>`), for practice and class games.
+- **Locked on until fluent:** if the student has played the level before but has never shown fluency there (`attempts > 0 && !shown`, the same rule as 60 s practice), the pictures are always on and the button reads "🔒 Pictures on"; tapping it says "The pictures stay on until you're fluent at this level." Once fluency is shown at that level (`f` flag), the button unlocks for good. Never-tried levels are not locked. Worked out in `animOpts` in `js/student.js` from the profile; no server change.
+- Class games: the student's profile is refreshed quietly on entering the lobby and on every results screen, so a round just played counts for the next round's lock.
+- Phone width: with pictures hidden, the wrong-answer pill moves left so it doesn't sit under the button.
+- Checked in Chrome demo mode (untried = unlocked, hide remembered across levels, played-not-fluent = locked + message, iPad landscape and phone). Not checked on a real iPad.
+- To confirm with Haydn: "5th second" built as 5.0 s; unlock uses "has ever shown fluency" (dust or later slower games don't re-lock), matching the practice-length rule.
+
 ## v17 changes (1 Dec 2026, Haydn's requests) — front end only, SERVER_VERSION stays 15
 - **Subtraction take-away frame** (`tenSub` in `js/anim.js`, `.an-frame-take` / `.an-cell-take` / `.an-ghost` / `.an-taken` in `css/anim.css`): third ten frame to the right of a "−", ghost outlines for the amount subtracted, counters move into them one at a time. 4-second rule unchanged (last move starts at 4.0 s). Checked in Chrome (14 − 5, 20 − 10, 7 − 7; bounds + timing on all facts).
 - Hand-over rule confirmed by Haydn: push straight to `main`, no zips (see top of this file).

@@ -196,6 +196,16 @@
   var T = Celebrate.trophy, TN = Celebrate.trophyName;
 
   function rules() { return S.session.rules || {}; }
+  /** v18: animation options for Game.play. Locked on = level played before but fluency never shown there
+   *  (same rule as 60 s practice). The show/hide choice is remembered on this iPad per student. */
+  function animOpts(op, level) {
+    var sum = S.session.profile && S.session.profile[op], st = sum && sum.levels[level - 1];
+    return { animLocked: !!(st && st.attempts > 0 && !st.shown), animKey: 'fg_anim_hidden_' + S.session.student.id };
+  }
+  /** Refresh the profile in the background (no error screen), so class games know the latest lock state. */
+  function quietRefresh() {
+    API.call('profile', { token: S.session.token }).then(function (r) { S.session.profile = r.profile; S.session.rules = r.rules; saveSession(); }).catch(function () {});
+  }
   function ladder() { return Celebrate.ladder(rules().reroll); }
   function perthDate(ms, opts) { return new Date(ms).toLocaleDateString('en-AU', Object.assign({ timeZone: 'Australia/Perth' }, opts)); }
   function weekLabel(ms) { return 'Week of ' + perthDate(ms, { day: 'numeric', month: 'short', year: 'numeric' }); }
@@ -541,7 +551,7 @@
     var secs = (lvSt && lvSt.practiceSecs) || C.PRACTICE_SECONDS;
     var started = await Game.countdown(app, Date.now() + 3000, Date.now, '<h2 class="count-title">' + esc(Levels.title(op, level)) + '</h2><p class="muted center">⏱ ' + secs + ' seconds</p>');
     if (!started) return showPracticeLevels(op);
-    var res = await Game.play(app, { op: op, level: level, endAt: Date.now() + secs * 1000, clock: Date.now, rules: S.session.rules, label: Levels.title(op, level) });
+    var res = await Game.play(app, Object.assign({ op: op, level: level, endAt: Date.now() + secs * 1000, clock: Date.now, rules: S.session.rules, label: Levels.title(op, level) }, animOpts(op, level)));
     if (res.quit) return showPracticeLevels(op); // leaving early doesn't save anything
     var saved = null, err = null;
     try {
@@ -674,7 +684,7 @@
           '<p class="count-line" data-count></p>' +
           '<p class="muted small">Keep this screen open. The game starts by itself.</p>' +
           '<button class="btn ghost" id="leave">← Leave the room</button></div>',
-        function () { on('#leave', 'click', room.round > 0 ? askLeave : leaveRoom); });
+        function () { on('#leave', 'click', room.round > 0 ? askLeave : leaveRoom); quietRefresh(); });
       var c = app.querySelector('[data-count]'); if (c) c.textContent = room.playerCount + ' player' + (room.playerCount === 1 ? '' : 's') + ' in the room';
       return poll(C.LOBBY_POLL_MS);
     }
@@ -703,7 +713,7 @@
           fillFluency();
           var round = room.round;
           refreshProfile(function () { if (S.mp === mp && mp.resultsRound === round) fillFluency(); });
-        }
+        } else quietRefresh(); // v18: this round counts towards the animation lock for the next round
       }
       return poll(C.RESULTS_POLL_MS);
     }
@@ -729,8 +739,8 @@
     if (S.mp !== mp) return;
     var res;
     if (API.now() >= g.endAt) res = { correct: 0, wrong: 0, penalty: 0, seconds: 0 };
-    else res = await Game.play(app, { op: g.op, level: g.level, endAt: g.endAt, clock: API.now, rules: S.session.rules,
-                                      label: g.team.emoji + ' ' + g.team.name + ' · ' + Levels.title(g.op, g.level), quitConfirm: LEAVE_MSG });
+    else res = await Game.play(app, Object.assign({ op: g.op, level: g.level, endAt: g.endAt, clock: API.now, rules: S.session.rules,
+                                      label: g.team.emoji + ' ' + g.team.name + ' · ' + Levels.title(g.op, g.level), quitConfirm: LEAVE_MSG }, animOpts(g.op, g.level)));
     if (res.quit) return leaveRoom(); // left mid-round: no score is sent
     if (S.mp !== mp) return;
     mp.doneRound = room.round;

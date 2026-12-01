@@ -2,7 +2,8 @@
  * WORKING-OUT ANIMATIONS (v16) — shown above the number sentence on the play screen.
  * ---------------------------------------------------------------
  * Which levels: Addition + Subtraction Levels 1–10, Multiplication + Division Levels 1–12 (LIMITS below).
- * Turn them all off with ANIMATIONS: false in js/config.js.
+ * Turn them all off with ANIMATIONS: false in js/config.js. Students can hide them with the 👁 button on the play
+ * screen (js/game.js), except on a level they've played but not yet shown fluency at (v18).
  *
  * Representations (one per operation):
  *   +  Ten frames. The first number fills the frames; the added counters (gold) sit underneath and
@@ -18,8 +19,8 @@
  *      that are neither the divisor nor the answer wide, and boxes are placed from the left
  *      (never spaced out to fit), so neither shows how many groups there will be.
  *
- * The 4-second rule: the step that shows the answer (last counter / last row / last group) never STARTS before
- * APP_CONFIG.ANIM_REVEAL_MS (4000 ms) after the question appears. Earlier steps are spread from 0.3 s up to it.
+ * The 5-second rule (v18, was 4 s): the step that shows the answer (last counter / last row / last group) STARTS
+ * APP_CONFIG.ANIM_REVEAL_MS (5000 ms) after the question appears. Earlier steps are spread from 0.3 s up to it.
  * Every layout depends only on the numbers in the question, never on the answer.
  *
  * Drawing: absolutely positioned divs in a 520 × 200 "stage", scaled to fit the box; moves are CSS transitions.
@@ -31,7 +32,7 @@
   var FIRST_MS = 300;                                     // first step
   var MOVE_MS = 350;                                      // matches the .an transition in css/anim.css
 
-  function revealMs() { return C.ANIM_REVEAL_MS > 0 ? C.ANIM_REVEAL_MS : 4000; }
+  function revealMs() { return C.ANIM_REVEAL_MS > 0 ? C.ANIM_REVEAL_MS : 5000; }
   function applies(op, level) { return C.ANIMATIONS !== false && level >= 1 && level <= (LIMITS[op] || 0); }
 
   function Anim(box) {
