@@ -1,0 +1,82 @@
+/* =====================================================================
+   PLAY SCREEN LAYOUT (v16) + WORKING-OUT ANIMATIONS (js/anim.js)
+   Loaded after style.css and pad.css, so these rules win.
+   ===================================================================== */
+
+/* ---------- Top row: ✕ Leave | Time · Correct · Penalty | level name ---------- */
+.play-top.play-head { display: grid; grid-template-columns: auto minmax(0, 1fr) minmax(0, 150px); gap: 8px; margin-bottom: 0; }
+.play-head .quit { padding: 5px 11px; font-size: .9rem; white-space: nowrap; }
+.play-head .play-label {
+  font-size: .82rem; line-height: 1.2; white-space: normal; text-align: right;
+  display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden;
+}
+.play-head .hud { gap: 6px; }
+.play-head .hud-item { padding: 2px 6px 3px; }
+.play-head .hud-label { font-size: .68rem; line-height: 1.1; }
+.play-head .hud-val { font-size: 1.35rem; line-height: 1.1; display: block; }
+@media (max-width: 460px) {
+  .play-top.play-head { grid-template-columns: auto minmax(0, 1fr) minmax(0, 92px); gap: 5px; }
+  .play-head .quit { padding: 4px 8px; font-size: .8rem; }
+  .play-head .play-label { font-size: .72rem; }
+  .play-head .hud-item { padding: 2px 3px; }
+  .play-head .hud-val { font-size: 1.1rem; }
+}
+.play .timebar { margin: 8px 0 4px; }
+
+/* ---------- Animation box (under the timer bar, above the number sentence) ---------- */
+.anim-wrap { position: relative; }
+.anim { position: relative; height: clamp(96px, 19vh, 210px); overflow: hidden; }
+.play.no-anim .anim { height: 2.2em; }   /* no animation on this level: just room for the wrong-answer note */
+.play .question { margin: .6vh 0 .8vh; line-height: 1.1; }
+.play .answer { margin-bottom: 10px; }
+
+/* The correct answer after a wrong one: a pill over the bottom of the animation box. */
+.play .reveal {
+  position: absolute; left: 50%; bottom: 4px; transform: translateX(-50%); z-index: 2; margin: 0; height: auto;
+  white-space: nowrap; padding: 4px 14px; border-radius: 999px; font-size: 1.15rem;
+  background: rgba(60, 10, 18, .88); border: 1px solid rgba(255, 140, 140, .6);
+}
+.play .reveal:empty { display: none; }
+
+/* ---------- Stage + pieces ---------- */
+.anim-stage { position: absolute; left: 0; top: 0; width: 520px; height: 200px; transform-origin: 0 0; pointer-events: none; }
+.an {
+  position: absolute; left: 0; top: 0; box-sizing: border-box;
+  transition: transform .35s cubic-bezier(.3, .7, .3, 1), opacity .25s ease, filter .25s ease;
+}
+.an-hid { opacity: 0; }
+
+/* Ten frames */
+.an-cell { border: 1px solid rgba(244, 210, 122, .45); background: rgba(8, 14, 44, .5); }
+.an-frame { border: 2px solid var(--gold); border-radius: 3px; }
+
+/* Counters */
+.an-dot { border-radius: 50%; box-shadow: 0 1px 2px rgba(0, 0, 0, .45); }
+.an-c1 { background: radial-gradient(circle at 35% 30%, #e3f1ff, #5d9df5 70%); }
+.an-c2 { background: radial-gradient(circle at 35% 30%, #fff4cf, #e2a92a 70%); }
+.an-sm { box-shadow: none; }
+.an-out { background: none; box-shadow: none; border: 2px dashed rgba(255, 130, 130, .85); opacity: .8; }
+.an-in { background: radial-gradient(circle at 35% 30%, #fffbe8, #f2c24e 75%); }
+
+/* Arrays (rows alternate gold / blue to help skip counting) */
+.an-sq { border-radius: 3px; background: linear-gradient(180deg, #fbe7a9, #d9a937); }
+.an-sq.alt { background: linear-gradient(180deg, #dcefff, #6aa8f0); }
+
+/* MAB */
+.an-long {
+  border-radius: 2px; background: repeating-linear-gradient(180deg, #f3d48e 0 11px, #9c6f24 11px 12px);
+  box-shadow: inset 0 0 0 1px #9c6f24, 2px 2px 0 rgba(0, 0, 0, .3);
+}
+.an-unit { border-radius: 2px; background: #f3d48e; box-shadow: inset 0 0 0 1px #9c6f24, 2px 2px 0 rgba(0, 0, 0, .3); }
+
+/* Division groups */
+.an-box { border: 2px dashed rgba(244, 210, 122, .75); border-radius: 8px; background: rgba(8, 14, 44, .35); }
+.an-badge {
+  border-radius: 50%; background: var(--gold); color: #2b1d02; text-align: center;
+  font: 800 13px/20px var(--body); box-shadow: 0 1px 3px rgba(0, 0, 0, .5);
+}
+
+/* Labels (skip counting) */
+.an-lbl { font-family: var(--display); font-weight: 700; color: var(--gold-light); white-space: nowrap; line-height: 1; text-shadow: 0 1px 0 rgba(0, 0, 0, .5); }
+
+@media (prefers-reduced-motion: reduce) { .an { transition: none; } }

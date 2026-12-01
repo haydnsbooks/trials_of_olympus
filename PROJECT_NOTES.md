@@ -1,10 +1,13 @@
 # Project notes (for Haydn + Claude when editing later)
 
-## ⚠️ How to hand over every update (Haydn's standing instruction, 26 Oct 2026)
-1. **Always give Haydn one zip of ALL the game's files** (the whole `fluency-game/` folder, not just the changed ones), as a download link, so he can upload everything to GitHub in one go.
-2. **Whenever server code changes, give ALL the Apps Script code in ONE file** (`apps-script/Code.gs`, rebuilt with `node tools/build-apps-script.js`), so he can select all → delete in Apps Script → paste the new code. Never ask him to edit or add individual server functions by hand.
-3. If the server changed, bump `SERVER_VERSION` in both `server/Config.js` and `js/config.js`, then rebuild Code.gs and run the tests.
-4. Then say in a line or two what to do: paste Code.gs + deploy a new version (if the server changed), and replace the files on GitHub.
+## ⚠️ How to hand over every update (Haydn's standing instruction, updated 1 Dec 2026)
+**Haydn should never have to double-handle files.**
+1. **Commit and push every update straight to `main` of this repo (haydnsbooks/trials_of_olympus).** GitHub Pages serves `main`, so the game is live once pushed. No zips, no "upload these files" steps. Run `node tests/run-tests.js` before pushing.
+   - Work from a fresh clone of `main` (never an old copy, e.g. the claude.ai project docs, which are out of date).
+   - Only if pushing is impossible in that session (no write access): say so plainly, then give one zip of ALL files as the fallback.
+2. **Apps Script is the only manual step** (GitHub can't update it). Whenever server code changes: bump `SERVER_VERSION` in both `server/Config.js` and `js/config.js`, rebuild with `node tools/build-apps-script.js`, push, and give Haydn ALL the Apps Script code in ONE file (`apps-script/Code.gs`) so he can select all → delete in Apps Script → paste → Save → Deploy a new version. Never ask him to edit individual server functions.
+3. Front-end-only changes: nothing for Haydn to do except refresh (iPads may need a reload to drop the cached old files).
+4. Finish with a line or two: what changed, that it's live on GitHub, and whether Code.gs needs pasting.
 
 ## Decisions made in v1 (Oct 2026)
 - Stack: GitHub Pages (front end) + Google Apps Script web app bound to a Google Sheet (back end). Polling, not websockets.
@@ -141,6 +144,18 @@
 - Not specified by Haydn, chosen here: shared scale per operation; the cut-off line and current-level marker.
 
 - **Update (26 Nov, Haydn):** every y axis is capped at 10 s (`GRAPH.SLOW`); slower times are drawn at 10 s and the tooltip shows the true time. Replaces the shared per-operation scale. Front end only (no Code.gs change). Never-tried columns are therefore always drawn at 10 s.
+
+## v16 changes (1 Dec 2026, Haydn's requests) — front end only, SERVER_VERSION stays 15 (no Code.gs change)
+- **Working-out animations** (new `js/anim.js` + `css/anim.css`, linked from `index.html`; hooked into `next()` in `js/game.js`). Shown under the timer bar, above the number sentence, on Addition + Subtraction Levels 1–10 and Multiplication + Division Levels 1–12 (`LIMITS` in `js/anim.js`), in practice and class games. Off switch: `ANIMATIONS: false` in `js/config.js`.
+  - **+** ten frames: first number fills (always 3 frames, so the frame count gives nothing away); the added counters (gold) sit in a tray and move into the next empty cells one at a time.
+  - **−** ten frames (2): counters taken away one at a time, last-filled first, down into a tray as dashed red rings.
+  - **×** arrays: rows of the table number (`pair[0]`, whichever order the factors are shown), one row at a time, skip-count label per row; a single row builds square by square. Facts with a 10 or 11 use **MAB** instead (tens longs, + a unit cube for 11), one group at a time with skip-count labels.
+  - **÷** grouping (quotition): all dots in a pool, groups of the DIVISOR size move into numbered boxes one at a time, so a group never holds the answer (Haydn's 40 ÷ 5 point). The pool's row width is never the divisor or the answer; boxes sit in fixed slots from the left (6 per row, always room for 2 rows), so neither shows the number of groups early.
+  - **4-second rule:** the step that shows the answer (last counter / last row or group / last box) never starts before `ANIM_REVEAL_MS` (4000 ms) after the question appears; earlier steps are spread from 0.3 s. A one-step fact (e.g. 13 + 1) waits the full 4 s. Checked in Chrome on 2,640 random questions (last step never before 4000 ms) and every fact for bounds.
+  - "The answer" here = the finished picture/last label. Counting the counters already shown (e.g. counting on) is the working out, not the answer.
+- **Play screen layout:** Leave | Time · Correct · Penalty | level name on one row (HUD boxes shorter: smaller label and number); the wrong-answer "7 × 8 = 56 (+1 s)" note is now a pill over the bottom of the animation box, so the answer box sits right above the keypad. Levels with no animation keep a short strip there for the note.
+- Checked in Chrome at iPad landscape (1024×768), portrait (768×1024) and phone (390×844): no scrolling, wrong-answer pill, 25 fast answers in a row. Not checked on a real iPad.
+- Not specified by Haydn, chosen here: which picture per operation (above); the numbers shown on rows/groups/boxes; that the answer is never printed as a number by the animation itself (only by skip-count labels / box numbers after 4 s).
 
 ## Assumptions to confirm with Haydn
 - Winner = lowest team time per correct answer (as specified), including 1 s per wrong answer (v9).

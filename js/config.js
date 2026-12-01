@@ -33,5 +33,9 @@ window.APP_CONFIG = {
   // ---- Feel ----
   WRONG_PAUSE_MS: 900,      // how long the correct answer shows after a wrong answer
   RIGHT_FLASH_MS: 160,
-  MAX_ANSWER_DIGITS: 6
+  MAX_ANSWER_DIGITS: 6,
+
+  // ---- Working-out animations (v16, js/anim.js): + and − Levels 1–10, × and ÷ Levels 1–12 ----
+  ANIMATIONS: true,         // false = no animations anywhere
+  ANIM_REVEAL_MS: 4000      // the step that shows the answer never starts before this many ms after the question appears
 };

@@ -8,6 +8,8 @@
  *   clock       : function returning "now" in ms (API.now for class games so every iPad stops together)
  *   quitConfirm : if set, this question is asked before quitting (class games)
  *
+ * v16: Levels with a working-out animation (js/anim.js) show it above the number sentence, under the timer bar.
+ *
  * Game.countdown(el, at, clock, aboveHtml, quitConfirm) -> Promise<true (started) | false (quit)>
  *
  * Number pad: a ⇅ Flip button beside the pad swaps between calculator order (7 8 9 on top)
@@ -55,16 +57,20 @@
         '<div class="arena">' +
           '<div class="column" aria-hidden="true"></div>' +
           '<div class="play">' +
-            '<div class="play-top">' + quitButton() + '<span class="play-label">' + esc(opts.label || '') + '</span></div>' +
-            '<div class="hud">' +
-              '<div class="hud-item"><span class="hud-label">Time</span><span class="hud-val" data-timer>–</span></div>' +
-              '<div class="hud-item"><span class="hud-label">Correct</span><span class="hud-val" data-correct>0</span></div>' +
-              '<div class="hud-item"><span class="hud-label">Penalty</span><span class="hud-val" data-penalty>0 s</span></div>' +
+            // v16: Leave | Time · Correct · Penalty | level name, all on one row
+            '<div class="play-top play-head">' + quitButton() +
+              '<div class="hud">' +
+                '<div class="hud-item"><span class="hud-label">Time</span><span class="hud-val" data-timer>–</span></div>' +
+                '<div class="hud-item"><span class="hud-label">Correct</span><span class="hud-val" data-correct>0</span></div>' +
+                '<div class="hud-item"><span class="hud-label">Penalty</span><span class="hud-val" data-penalty>0 s</span></div>' +
+              '</div>' +
+              '<span class="play-label">' + esc(opts.label || '') + '</span>' +
             '</div>' +
             '<div class="timebar"><div data-bar></div></div>' +
+            // v16: working-out animation (js/anim.js) above the number sentence; the wrong-answer note sits over it
+            '<div class="anim-wrap"><div class="anim" data-anim aria-hidden="true"></div><div class="reveal" data-reveal></div></div>' +
             '<div class="question" data-q></div>' +
             '<div class="answer" data-ans><span data-ans-text></span><span class="caret"></span></div>' +
-            '<div class="reveal" data-reveal></div>' +
             '<div class="pad-wrap">' +
               '<div class="pad">' + padKeys(flipped) + '</div>' +
               '<button class="pad-flip" data-flip aria-label="Flip the number pad" aria-pressed="' + flipped + '">' +
@@ -78,6 +84,9 @@
       var qEl = $('[data-q]'), ansBox = $('[data-ans]'), ansText = $('[data-ans-text]'), reveal = $('[data-reveal]');
       var timerEl = $('[data-timer]'), barEl = $('[data-bar]'), penEl = $('[data-penalty]'), corEl = $('[data-correct]');
       var padEl = $('.pad'), flipBtn = $('[data-flip]');
+      var playEl = $('.play');
+      var anim = window.Anim ? Anim.create($('[data-anim]')) : null;
+      playEl.classList.toggle('no-anim', !(window.Anim && Anim.applies(opts.op, opts.level)));
 
       function next() {
         st.q = deck.next();
@@ -86,6 +95,7 @@
         ansText.textContent = '';
         ansBox.className = 'answer';
         reveal.textContent = '';
+        if (anim) anim.play(opts.op, opts.level, st.q);
       }
       function press(k) {
         if (st.done || st.locked) return;
@@ -160,6 +170,7 @@
         if (st.done) return;
         st.done = true;
         clearInterval(iv);
+        if (anim) anim.destroy();
         document.removeEventListener('keydown', onKey);
         el.querySelector('.play').classList.add('finished');
         var seconds = Math.round((Math.min(clock(), opts.endAt) - startedAt) / 10) / 100;
