@@ -152,7 +152,7 @@ test('practice attempts update profile; short games are not saved', () => {
   assert.strictEqual(r0.saved, false);
   for (let k = 0; k < 3; k++) ok(call({ action: 'practiceSubmit', token: tokens[ids[0]], op: 'mul', level: 1, correct: 30, wrong: 1, seconds: 60 }));
   const r = ok(call({ action: 'practiceSubmit', token: tokens[ids[1]], op: 'mul', level: 1, correct: 10, wrong: 4, seconds: 60 }));
-  assert.strictEqual(r.profile.mul.levels[0].avg, 6.4, '(60 s + 4 wrong × 1 s) / 10 correct');
+  assert.strictEqual(r.profile.mul.levels[0].avg, 6.8, '(60 s + 4 wrong × 2 s) / 10 correct');
   const p0 = ok(call({ action: 'profile', token: tokens[ids[0]] })).profile;
   assert.strictEqual(p0.mul.levels[0].fluent, true, 'three 2s attempts at cut-off 3s should be fluent');
   assert.strictEqual(p0.mul.current, 2);
@@ -200,7 +200,7 @@ test('expected time = average at the student\'s OWN current level (estimate if n
   assert.strictEqual(ava.exp, 5.5, 'never played level 2: cut-off 4 + 1.5');
   assert.strictEqual(ava.est, true);
   assert.strictEqual(ben.level, 1);
-  assert.strictEqual(ben.exp, 6.4, 'Ben averages 6.4 s at his level 1 (with the wrong-answer penalty)');
+  assert.strictEqual(ben.exp, 6.8, 'Ben averages 6.8 s at his level 1 (with the wrong-answer penalty)');
   assert.strictEqual(ben.est, false);
   room.game.teams.forEach(t => {
     const avg = t.members.reduce((a, m) => a + m.exp, 0) / t.members.length;
@@ -871,25 +871,25 @@ test('exact tie (same time): both share 1st and both get the trophy', () => {
   assert(t[0].trophy && t[1].trophy && t[0].trophy.e === t[1].trophy.e);
   [a, b].forEach(id => assert(ok(call({ action: 'roomState', token: tokens[id] })).room.results.me.trophy));
 });
-test('wrong answers add 1 s each: more correct but more wrong can lose', () => {
-  assert.strictEqual(F('attemptTime_')(60, 10, 4), 6.4);
+test('wrong answers add 2 s each: more correct but more wrong can lose', () => {
+  assert.strictEqual(F('attemptTime_')(60, 10, 4), 6.8);
   assert.strictEqual(F('attemptTime_')(60, 20, 0), 3);
   ok(call({ action: 'playAgain', teacherToken: teacher, code, op: 'mul', seconds: 60, teams: 0 }));
   const a = ids[4], b = ids[5];
   submitAll(id => id === a ? { correct: 20, wrong: 0 }      // 60 / 20 = 3.000 s
-                : id === b ? { correct: 21, wrong: 5 }      // (60 + 5) / 21 = 3.095 s (would be 2.857 s without the penalty)
+                : id === b ? { correct: 21, wrong: 5 }      // (60 + 5 × 2) / 21 = 3.333 s (would be 2.857 s without the penalty)
                 : { correct: 5 });
   const res = ok(call({ action: 'finishGame', teacherToken: teacher, code })).room.results;
-  assert.strictEqual(res.teams[0].avgTime, 3); assert.strictEqual(res.teams[1].avgTime, 3.1);
+  assert.strictEqual(res.teams[0].avgTime, 3); assert.strictEqual(res.teams[1].avgTime, 3.33);
   assert.strictEqual(res.teams[1].wrong, 5);
   const me = ok(call({ action: 'roomState', token: tokens[b] })).room.results.me;
-  assert.strictEqual(me.avgTime, 3.1); assert.strictEqual(me.penalty, 5);
+  assert.strictEqual(me.avgTime, 3.33); assert.strictEqual(me.penalty, 10);
   assert(!JSON.stringify(res).includes('points'), 'points still in the results');
 });
 test('no points anywhere in what the server sends', () => {
   const r = ok(call({ action: 'teacherInfo', teacherToken: teacher }));
   assert(!JSON.stringify(r).match(/point|rankBy/i), JSON.stringify(r.rules));
-  assert.strictEqual(r.rules.wrongPenaltySec, 1);
+  assert.strictEqual(r.rules.wrongPenaltySec, 2);
 });
 
 test('class round: dusty level is played, its undusted time balances the teams, the round clears the dust and counts', () => {
@@ -985,7 +985,7 @@ test('server version in Code.gs matches js/config.js (otherwise the teacher page
   const page = fs.readFileSync(path.join(ROOT, 'js/config.js'), 'utf8').match(/SERVER_VERSION:\s*(\d+)/);
   assert(page, 'SERVER_VERSION missing from js/config.js');
   assert.strictEqual(ok(call({ action: 'teacherInfo', teacherToken: teacher })).rules.serverVersion, Number(page[1]));
-  assert.strictEqual(Number(page[1]), 15);
+  assert.strictEqual(Number(page[1]), 16);
 });
 
 console.log(failures ? '\n' + failures + ' FAILED\n' : '\nAll tests passed\n');

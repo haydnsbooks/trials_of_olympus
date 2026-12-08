@@ -45,10 +45,10 @@ A class multiplayer maths fluency game. Every student answers questions at **the
 ## 3. The rules (as built)
 | Rule | Implementation | Where to change |
 |---|---|---|
-| Wrong answers | every wrong answer adds **1 s** to the student's time (shown as "Penalty +N s" during play). There are no points | `WRONG_PENALTY_SEC` in `server/Config.js` |
-| Winner | Lowest **team time per correct answer** = (total seconds played + 1 s per wrong answer) ÷ total correct. Compared unrounded; if two teams would show the same time, extra decimal places are shown. Exactly the same time → shared place | `finishGame_` in `server/Rooms.js` |
+| Wrong answers | every wrong answer adds **2 s** to the student's time (all modes: practice, class games, fluency levels; since v19, was 1 s) (shown as "Penalty +N s" during play). There are no points | `WRONG_PENALTY_SEC` in `server/Config.js` |
+| Winner | Lowest **team time per correct answer** = (total seconds played + 2 s per wrong answer) ÷ total correct. Compared unrounded; if two teams would show the same time, extra decimal places are shown. Exactly the same time → shared place | `finishGame_` in `server/Rooms.js` |
 | No result | A team with no correct answers gets no place. If nobody has a result, there are no places and no trophy | `finishGame_` in `server/Rooms.js` |
-| Attempt time | (seconds played + 1 s per wrong answer) ÷ correct answers — same rule in practice and class games. **Every** saved game (practice or class) is recorded for that level | `attemptTime_` in `server/Fluency.js` |
+| Attempt time | (seconds played + 2 s per wrong answer) ÷ correct answers — same rule in practice and class games. **Every** saved game (practice or class) is recorded for that level | `attemptTime_` in `server/Fluency.js` |
 | Fluency time | played once: that attempt's time. Played twice or more: average of the **2 most recent attempts** (penalties included). Plus dust | `RECENT_ATTEMPTS` |
 | Fluent | ≥ 1 attempt **and** fluency time ≤ cut-off | `MIN_ATTEMPTS_FOR_FLUENCY`, cut-offs on teacher page |
 | Dust | **+0.2 s** for every new week (Monday 00:00 Perth time) since that level was last played; playing the level once (practice or class game) clears all of it | `DUST_PER_WEEK`, `TZ_OFFSET_HOURS` |
@@ -110,6 +110,6 @@ tests/run-tests.js    `node tests/run-tests.js` — checks 2,000 questions per l
 **After changing anything in `server/`:** run `node tools/build-apps-script.js` to rebuild `apps-script/Code.gs`, paste that into Apps Script, Save, and deploy a new version.
 
 ## 6. Data
-- **Attempts** sheet: one row per game per student (timestamp, id, name, mode, op, level, correct, wrong, seconds, avgTime, points, room) — use it for reporting/filters. `avgTime` includes the 1 s per wrong answer from 29 Oct 2026; the `points` column is left blank from then on (older rows keep their points).
+- **Attempts** sheet: one row per game per student (timestamp, id, name, mode, op, level, correct, wrong, seconds, avgTime, points, room) — use it for reporting/filters. `avgTime` includes the 1 s per wrong answer from 29 Oct 2026 and 2 s per wrong answer from 8 Dec 2026 (v19); the `points` column is left blank from then on (older rows keep their points).
 - **Profiles** sheet: one JSON cell per student (last 2 times per level, a levels-version number `lv`, plus the trophy cabinet under `"cab"`: this week's trophies, the chosen one, and the locked-in ones). Don't edit by hand unless you're sure; run *Refresh cached data* afterwards.
 - Students create their own password on first log-in (at least 4 characters, not case-sensitive) and are told to write it down. Passwords are stored in plain text in your private sheet so you can look one up if a student forgets. To reset one: teacher page → **🔑 Passwords** → choose the student → **Reset password** (or the Reset password button on Class levels). They create a new one at their next log-in; their levels and trophies are kept. Because a blank password can be claimed by whoever picks that name first, have everyone do their first log-in together in class.

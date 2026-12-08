@@ -284,7 +284,7 @@
   function showSettings() {
     stop();
     roomEl().innerHTML = '<div class="card narrow"><h2>⚙️ Fluency cut-offs</h2>' +
-      '<p>A student is <b>fluent</b> at a level when (their fluency time + dust) is at or below this many seconds per correct answer. Fluency time = their one attempt if they\'ve played the level once, otherwise the average of their 2 most recent attempts (practice and class games both count). Each attempt\'s time includes ' + (T.rules.wrongPenaltySec || 1) + ' s added for every wrong answer.</p>' +
+      '<p>A student is <b>fluent</b> at a level when (their fluency time + dust) is at or below this many seconds per correct answer. Fluency time = their one attempt if they\'ve played the level once, otherwise the average of their 2 most recent attempts (practice and class games both count). Each attempt\'s time includes ' + (T.rules.wrongPenaltySec || 2) + ' s added for every wrong answer.</p>' +
       Levels.ORDER.map(function (op) {
         return '<label>' + Levels.OPS[op].symbol + ' ' + Levels.OPS[op].name + ' (seconds)<input type="number" step="0.1" min="0.5" max="60" id="c-' + op + '" value="' + T.cutoffs[op] + '"></label>';
       }).join('') +

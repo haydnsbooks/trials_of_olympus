@@ -9,7 +9,7 @@
  *     f = true once the student has shown fluency at this level (fluency time without dust <= cut-off straight after a game) (v13)
  *
  * Rules:
- *   attempt time   = (seconds played + WRONG_PENALTY_SEC (1 s) per wrong answer) / correct answers
+ *   attempt time   = (seconds played + WRONG_PENALTY_SEC (2 s) per wrong answer) / correct answers
  *                    Every saved game counts: practice AND class rounds (penalty included in both).
  *   fluency time   = played once: that attempt's time. Played twice or more: average of the 2 most recent attempts.
  *                    Plus dust.

@@ -3,7 +3,7 @@
  *
  * Game.play(containerEl, {op, level, endAt, clock, rules, label, quitConfirm})
  *   -> Promise<{correct, wrong, seconds, quit}>
- *   Every wrong answer adds rules.wrongPenaltySec (1 s) to the student's time per correct answer (worked out on the server).
+ *   Every wrong answer adds rules.wrongPenaltySec (2 s) to the student's time per correct answer (worked out on the server).
  *   endAt       : time the game stops (in the same clock as `clock()`)
  *   clock       : function returning "now" in ms (API.now for class games so every iPad stops together)
  *   quitConfirm : if set, this question is asked before quitting (class games)
@@ -55,7 +55,7 @@
   function play(el, opts) {
     return new Promise(function (resolve) {
       var rules = opts.rules || {};
-      var pen = rules.wrongPenaltySec !== undefined ? rules.wrongPenaltySec : 1;
+      var pen = rules.wrongPenaltySec !== undefined ? rules.wrongPenaltySec : 2;
       var clock = opts.clock || Date.now;
       var startedAt = clock();
       var total = Math.max(1, opts.endAt - startedAt);

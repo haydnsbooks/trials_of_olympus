@@ -145,6 +145,12 @@
 
 - **Update (26 Nov, Haydn):** every y axis is capped at 10 s (`GRAPH.SLOW`); slower times are drawn at 10 s and the tooltip shows the true time. Replaces the shared per-operation scale. Front end only (no Code.gs change). Never-tried columns are therefore always drawn at 10 s.
 
+## v19 changes (8 Dec 2026, Haydn's request) — SERVER_VERSION 16 (new Code.gs)
+- **Wrong answer = +2 s** (was +1 s), "so students must be accurate to achieve fluency". `WRONG_PENALTY_SEC: 2` in `server/Config.js`; the one setting is used by every mode: practice, class rounds (personal and team times), fluency levels/current level, and so team balancing. Play screen shows "(+2 s)" and the Penalty box counts up in 2s (it reads the server's value).
+- Front-end fallbacks (used only if the server value is missing) changed 1 -> 2 in `js/game.js`, `js/celebrate.js`, `js/teacher.js`.
+- Attempts saved before this change keep the time they were saved with (1 s per wrong); stored times are not recalculated. Fluency time uses the 2 most recent attempts, so each level moves to the 2 s rule as it is played.
+- Tests updated (6.4 -> 6.8 s etc.); all pass.
+
 ## v18 changes (1 Dec 2026, Haydn's requests) — front end only, SERVER_VERSION stays 15
 - **Answer step at 5 s** (`ANIM_REVEAL_MS: 5000` in `js/config.js`, was 4000). The step that shows the answer starts at 5.0 s; earlier steps are spread from 0.3 s. Checked on 660 questions across every animated level: last step starts at exactly 5000 ms.
 - **Show/hide pictures button** (`[data-anim-toggle]` in `js/game.js`, styles at the bottom of `css/anim.css`): small pill at the top right of the animation box, "👁 Hide pictures" / "👁 Show pictures". Hidden = the animation box collapses to the short strip. Showing again restarts the current question's animation. Only on levels that have an animation. Choice remembered on that iPad **per student** (localStorage `fg_anim_hidden_<studentId>`), for practice and class games.

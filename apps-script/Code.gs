@@ -17,7 +17,7 @@
 var CONFIG = {
   // Which version of the server code this is. js/config.js has the matching SERVER_VERSION; if they differ,
   // the teacher page shows a warning that Apps Script is running old code. Change BOTH when the server changes.
-  SERVER_VERSION: 15,
+  SERVER_VERSION: 16,
 
   // Number of levels per operation. Must match js/levels.js.
   LEVEL_COUNTS: { mul: 18, div: 18, add: 20, sub: 18 },
@@ -41,7 +41,7 @@ var CONFIG = {
   // ---- Scoring ----
   // Time per correct answer = (seconds played + WRONG_PENALTY_SEC for every wrong answer) / correct answers.
   // Used for winning a class round AND for fluency levels. Lower is better. There are no points.
-  WRONG_PENALTY_SEC: 1,
+  WRONG_PENALTY_SEC: 2,
 
   // ---- Team balancing ----
   // Each student's class level for the chosen operation = their lowest level that is not fluent, INCLUDING dust (v12),
@@ -337,7 +337,7 @@ function onOpen() {
  *     f = true once the student has shown fluency at this level (fluency time without dust <= cut-off straight after a game) (v13)
  *
  * Rules:
- *   attempt time   = (seconds played + WRONG_PENALTY_SEC (1 s) per wrong answer) / correct answers
+ *   attempt time   = (seconds played + WRONG_PENALTY_SEC (2 s) per wrong answer) / correct answers
  *                    Every saved game counts: practice AND class rounds (penalty included in both).
  *   fluency time   = played once: that attempt's time. Played twice or more: average of the 2 most recent attempts.
  *                    Plus dust.

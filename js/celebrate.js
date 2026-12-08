@@ -93,7 +93,7 @@
     var noOne = !winners.length;
     var tie = winners.length > 1;
     var iWon = winners.some(function (t) { return t.index === mine; });
-    var pen = o.penalty !== undefined ? o.penalty : 1;
+    var pen = o.penalty !== undefined ? o.penalty : 2;
 
     var head = noOne
       ? '<div class="winner no-result"><h1>No results this round</h1>' +
